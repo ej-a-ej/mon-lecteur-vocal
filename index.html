@@ -1,306 +1,273 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecteur vocal 7 langues</title>
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: #eaf0f8;
-  margin: 0;
-  padding: 15px;
-}
-main {
-  max-width: 650px;
-  margin: auto;
-  background: white;
-  padding: 18px;
-  border-radius: 16px;
-}
-h2 { text-align:center; color:#1769aa; }
-select, textarea, button {
-  font-size: 17px;
-  padding: 10px;
-  border-radius: 8px;
-}
-select { width:100%; margin:8px 0; }
-textarea {
-  width: 96%;
-  height: 180px;
-  border: 1px solid #aaa;
-  resize: vertical;
-}
-#clavier {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
-}
-#clavier button {
-  padding: 12px 3px;
-  background: #e3eaf5;
-  color: #172b4d;
-  border: 1px solid #ccd5e2;
-  min-height: 45px;
-}
-.commandes {
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:8px;
-  margin:15px 0;
-}
-.commandes button {
-  background:#1769aa;
-  color:white;
-  border:0;
-}
-#statut { text-align:center; color:#1769aa; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174ea6">
+  <meta name="description" content="Traducteur et lecteur vocal multilingue">
+  <link rel="manifest" href="manifest.json">
+  <title>Mon traducteur vocal</title>
+  <style>
+    :root { color-scheme: light; --blue:#174ea6; --pale:#edf3ff; --line:#d6deea; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:16px; background:#edf2f8; color:#17243a; font-family:system-ui,Arial,sans-serif; }
+    main { max-width:760px; margin:auto; }
+    header { text-align:center; margin:8px 0 18px; }
+    h1 { font-size:1.55rem; margin:0 0 6px; color:var(--blue); }
+    .sub { color:#52627a; margin:0; }
+    .panel { background:white; border:1px solid var(--line); border-radius:16px; padding:15px; margin:12px 0; box-shadow:0 3px 14px #1c355510; }
+    .selectors { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    label { display:block; font-weight:650; margin:0 0 6px; }
+    select, textarea, input { width:100%; font:inherit; border:1px solid #bac7d8; border-radius:10px; padding:11px; background:white; color:#17243a; }
+    textarea { min-height:170px; resize:vertical; line-height:1.55; font-size:1.05rem; }
+    textarea[dir=rtl] { text-align:right; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    button { border:0; border-radius:10px; padding:11px 14px; background:var(--blue); color:white; font:inherit; font-weight:650; cursor:pointer; }
+    button.secondary { background:#e8eef8; color:#18365f; border:1px solid #d2dceb; }
+    button:disabled { opacity:.55; cursor:wait; }
+    .keyboard { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin-top:10px; }
+    .keyboard button { padding:9px 2px; min-height:42px; background:#eaf0fa; color:#18365f; border:1px solid #d2dceb; font-weight:550; }
+    .keyboard .wide { grid-column:span 2; }
+    .hint, .status { color:#5a687c; font-size:.9rem; line-height:1.45; }
+    .status { min-height:1.4em; margin:10px 2px 0; }
+    .range-row { display:flex; align-items:center; gap:12px; }
+    input[type=range] { padding:0; }
+    .pill { display:inline-block; padding:4px 8px; border-radius:99px; background:#edf3ff; color:#174ea6; font-size:.8rem; }
+    .foot { text-align:center; color:#65748a; font-size:.82rem; padding:10px; }
+    @media(max-width:520px) { body{padding:10px}.selectors{grid-template-columns:1fr}.keyboard{grid-template-columns:repeat(5,minmax(0,1fr))} textarea{min-height:145px} }
+  </style>
 </head>
 <body>
 <main>
-<h2>🌍 Mon lecteur vocal</h2>
+  <header>
+    <h1>🌍 Mon traducteur vocal</h1>
+    <p class="sub">Écris · Traduis · Écoute dans 7 langues</p>
+  </header>
 
-<label>Choisir une langue :</label>
-<select id="langue" onchange="changerLangue()">
-<option value="fr-FR">🇫🇷 Français</option>
-<option value="en-US">🇬🇧 Anglais</option>
-<option value="ar-SA">🇸🇦 Arabe</option>
-<option value="zh-CN">🇨🇳 Chinois</option>
-<option value="tr-TR">🇹🇷 Turc</option>
-<option value="es-ES">🇪🇸 Espagnol</option>
-<option value="de-DE">🇩🇪 Allemand</option>
-</select>
+  <section class="panel">
+    <div class="selectors">
+      <div>
+        <label for="sourceLang">Langue du texte original</label>
+        <select id="sourceLang">
+          <option value="fr">🇫🇷 Français</option>
+          <option value="en">🇬🇧 Anglais</option>
+          <option value="ar">🇸🇦 Arabe</option>
+          <option value="zh-CN">🇨🇳 Chinois</option>
+          <option value="tr">🇹🇷 Turc</option>
+          <option value="es">🇪🇸 Espagnol</option>
+          <option value="de">🇩🇪 Allemand</option>
+        </select>
+      </div>
+      <div>
+        <label for="targetLang">Traduire vers</label>
+        <select id="targetLang">
+          <option value="en">🇬🇧 Anglais</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="ar">🇸🇦 Arabe</option>
+          <option value="zh-CN">🇨🇳 Chinois</option>
+          <option value="tr">🇹🇷 Turc</option>
+          <option value="es">🇪🇸 Espagnol</option>
+          <option value="de">🇩🇪 Allemand</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="swapBtn" class="secondary" type="button">⇄ Inverser les langues</button>
+    </div>
+  </section>
 
-<label>Choisir une voix :</label>
-<select id="voix"></select>
+  <section class="panel">
+    <label for="original">Texte original</label>
+    <textarea id="original" placeholder="Écris ou colle ton texte ici…" lang="fr"></textarea>
+    <div class="actions">
+      <button id="translateBtn" type="button">🌐 Traduire</button>
+      <button id="speakOriginal" class="secondary" type="button">🔊 Écouter l'original</button>
+      <button id="clearBtn" class="secondary" type="button">Effacer</button>
+    </div>
+    <label style="margin-top:15px">Clavier virtuel — langue d'origine</label>
+    <div id="keyboard" class="keyboard" aria-label="Clavier virtuel"></div>
+    <p id="keyboardHint" class="hint"></p>
+  </section>
 
-<label>Écris ton texte :</label>
-<textarea id="texte" placeholder="Écris ton texte ici..."></textarea>
+  <section class="panel">
+    <label for="translated">Traduction</label>
+    <textarea id="translated" placeholder="La traduction apparaîtra ici…" readonly></textarea>
+    <div class="actions">
+      <button id="speakTranslation" type="button">🔊 Écouter la traduction</button>
+      <button id="copyBtn" class="secondary" type="button">Copier la traduction</button>
+    </div>
+  </section>
 
-<h3>⌨️ Clavier virtuel</h3>
-<div id="clavier"></div>
+  <section class="panel">
+    <label for="voice">Voix du téléphone</label>
+    <select id="voice"><option value="">Voix par défaut de la langue</option></select>
+    <div class="range-row" style="margin-top:12px">
+      <label for="speed" style="margin:0;white-space:nowrap">Vitesse</label>
+      <input id="speed" type="range" min=".6" max="1.5" step=".1" value="1">
+      <span id="speedValue">1×</span>
+    </div>
+    <p class="hint">Les voix proposées dépendent des voix installées sur le téléphone. Télécharge les voix souhaitées dans les paramètres de synthèse vocale Android pour tenter de les utiliser hors connexion.</p>
+    <p id="status" class="status" role="status">Prêt. La traduction nécessite Internet.</p>
+  </section>
 
-<div class="commandes">
-<button onclick="lire()">▶ Lire</button>
-<button onclick="pause()">⏸ Pause</button>
-<button onclick="reprendre()">▶ Reprendre</button>
-<button onclick="arreter()">⏹ Stop</button>
-</div>
-
-<label>Vitesse de lecture :</label>
-<input type="range" id="vitesse" min="0.5" max="2"
-step="0.1" value="1">
-
-<p id="statut">Prêt à lire</p>
+  <p class="foot">Les textes sont conservés sur cet appareil dans ce navigateur. La traduction en ligne envoie le texte au service de traduction choisi.</p>
 </main>
 
 <script>
-const synthese = window.speechSynthesis;
-const langue = document.getElementById("langue");
-const texte = document.getElementById("texte");
-const clavier = document.getElementById("clavier");
-const voixSelect = document.getElementById("voix");
+(() => {
+  const $ = id => document.getElementById(id);
+  const names = {
+    fr:{label:"Français",speech:"fr-FR",rtl:false,keys:"² 1 2 3 4 5 6 7 8 9 0|a z e r t y u i o p|q s d f g h j k l m|w x c v b n , . ! ?|é è à ç ù â ê î ô û"},
+    en:{label:"Anglais",speech:"en-US",rtl:false,keys:"1 2 3 4 5 6 7 8 9 0|q w e r t y u i o p|a s d f g h j k l|z x c v b n m , . ?|’ ' ! @ # $ % &"},
+    ar:{label:"Arabe",speech:"ar-SA",rtl:true,keys:"ض ص ث ق ف غ ع ه خ ح|ش س ي ب ل ا ت ن م ك|ئ ء ؤ ر لا ى ة و ز|ظ ط ذ د ج ح خ ة|؟ ، ؛ آ أ إ"},
+    "zh-CN":{label:"Chinois",speech:"zh-CN",rtl:false,keys:"1 2 3 4 5 6 7 8 9 0|q w e r t y u i o p|a s d f g h j k l|z x c v b n m|ü ā á ǎ à ē é ě è"},
+    tr:{label:"Turc",speech:"tr-TR",rtl:false,keys:"1 2 3 4 5 6 7 8 9 0|q w e r t y u ı o p ğ ü|a s d f g h j k l ş i|z x c v b n m ö ç|â î û"},
+    es:{label:"Espagnol",speech:"es-ES",rtl:false,keys:"1 2 3 4 5 6 7 8 9 0|q w e r t y u i o p|a s d f g h j k l ñ|z x c v b n m|á é í ó ú ü ¿ ¡"},
+    de:{label:"Allemand",speech:"de-DE",rtl:false,keys:"1 2 3 4 5 6 7 8 9 0|q w e r t z u i o p ü|a s d f g h j k l ö ä|y x c v b n m|ß ä ö ü"}
+  };
+  const status = msg => $("status").textContent = msg;
+  const getMeta = id => names[$(id).value];
+  const setDirection = (el, code) => {
+    el.dir = names[code].rtl ? "rtl" : "ltr";
+    el.lang = names[code].speech;
+  };
 
-const claviers = {
-"fr-FR": [
-"² & é \" ' ( - è _ ç à",
-"a z e r t y u i o p",
-"q s d f g h j k l m",
-"w x c v b n , ; : !",
-"ù é è à ç ê â ô û î"
-],
-"en-US": [
-"1 2 3 4 5 6 7 8 9 0",
-"q w e r t y u i o p",
-"a s d f g h j k l",
-"z x c v b n m , . ?",
-"' \" ! @ # $ % & ( )"
-],
-"ar-SA": [
-"ض ص ث ق ف غ ع ه خ ح",
-"ش س ي ب ل ا ت ن م ك",
-"ئ ء ؤ ر لا ى ة و ز",
-"ظ ط ذ د ج ح خ ة",
-"؟ ، ؛ . ء آ أ إ"
-],
-"zh-CN": [
-"你 好 我 是 的 不 了 人",
-"中 国 文 字 学 习 爱",
-"天 气 水 火 大 小",
-"一 二 三 四 五 六 七 八 九",
-"吗 呢 这 那 他 她 我们"
-],
-"tr-TR": [
-"1 2 3 4 5 6 7 8 9 0",
-"q w e r t y u ı o p ğ ü",
-"a s d f g h j k l ş i",
-"z x c v b n m ö ç",
-"â î û . , ? !"
-],
-"es-ES": [
-"1 2 3 4 5 6 7 8 9 0",
-"q w e r t y u i o p",
-"a s d f g h j k l ñ",
-"z x c v b n m",
-"á é í ó ú ü ¿ ¡"
-],
-"de-DE": [
-"1 2 3 4 5 6 7 8 9 0",
-"q w e r t z u i o p ü",
-"a s d f g h j k l ö ä",
-"y x c v b n m",
-"ß ä ö ü . , ? !"
-]
-};
-
-function changerLangue() {
-  const code = langue.value;
-  const rtl = code === "ar-SA";
-
-  texte.dir = rtl ? "rtl" : "ltr";
-  texte.lang = code;
-
-  clavier.innerHTML = "";
-
-  claviers[code].forEach(ligne => {
-    ligne.split(" ").forEach(touche => {
-      const bouton = document.createElement("button");
-      bouton.textContent = touche;
-      bouton.onclick = () => {
-        texte.focus();
-        const debut = texte.selectionStart;
-        const fin = texte.selectionEnd;
-        const valeur = texte.value;
-        texte.value =
-          valeur.slice(0, debut) + touche +
-          valeur.slice(fin);
-        texte.selectionStart = texte.selectionEnd =
-          debut + touche.length;
-      };
-      clavier.appendChild(bouton);
+  function renderKeyboard() {
+    const code = $("sourceLang").value;
+    const host = $("keyboard");
+    host.innerHTML = "";
+    names[code].keys.split("|").forEach(row => {
+      row.split(" ").forEach(key => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = key;
+        b.addEventListener("click", () => insertText(key));
+        host.appendChild(b);
+      });
     });
+    [["Espace"," "],["Retour ↵","\n"],["⌫","BACKSPACE"]].forEach(([label,value]) => {
+      const b = document.createElement("button");
+      b.type="button"; b.textContent=label; b.className="wide";
+      b.addEventListener("click", () => value === "BACKSPACE" ? backspace() : insertText(value));
+      host.appendChild(b);
+    });
+    $("keyboardHint").textContent = code === "zh-CN"
+      ? "Clavier Pinyin simplifié : pour convertir le pinyin en caractères chinois, utilise aussi le clavier chinois/IME du téléphone."
+      : code === "ar"
+      ? "Le texte arabe s'écrit de droite à gauche."
+      : "Tu peux aussi utiliser le clavier habituel de ton téléphone.";
+    setDirection($("original"), code);
+    setDirection($("translated"), $("targetLang").value);
+  }
+  function insertText(value) {
+    const el = $("original");
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    el.setRangeText(value, start, end, "end");
+    el.focus(); save();
+  }
+  function backspace() {
+    const el=$("original"); let a=el.selectionStart ?? el.value.length, b=el.selectionEnd ?? el.value.length;
+    if(a===b && a>0) a--;
+    el.setRangeText("",a,b,"end"); el.focus(); save();
+  }
+  function save() {
+    try {
+      localStorage.setItem("multivoice-original", $("original").value);
+      localStorage.setItem("multivoice-translated", $("translated").value);
+      localStorage.setItem("multivoice-source", $("sourceLang").value);
+      localStorage.setItem("multivoice-target", $("targetLang").value);
+    } catch(e) {}
+  }
+  function restore() {
+    try {
+      $("original").value=localStorage.getItem("multivoice-original")||"";
+      $("translated").value=localStorage.getItem("multivoice-translated")||"";
+      if(names[localStorage.getItem("multivoice-source")]) $("sourceLang").value=localStorage.getItem("multivoice-source");
+      if(names[localStorage.getItem("multivoice-target")]) $("targetLang").value=localStorage.getItem("multivoice-target");
+    } catch(e) {}
+  }
+
+  async function translate() {
+    const text=$("original").value.trim();
+    const source=$("sourceLang").value, target=$("targetLang").value;
+    if(!text) { status("Écris d'abord un texte."); return; }
+    if(source===target) { $("translated").value=text; setDirection($("translated"),target); save(); status("Les deux langues sont identiques : texte copié."); return; }
+    if(!navigator.onLine) { status("Pas de connexion : la traduction hors ligne n'est pas installée dans cette version."); return; }
+    $("translateBtn").disabled=true;
+    status("Traduction en cours…");
+    try {
+      // MyMemory accepte une requête limitée en taille. On découpe le texte en blocs.
+      const chunks = text.match(/[\s\S]{1,450}(?:\s|$)|[\s\S]{1,450}/g) || [text];
+      const results=[];
+      for (const chunk of chunks) {
+        const url = "https://api.mymemory.translated.net/get?q=" +
+          encodeURIComponent(chunk) + "&langpair=" +
+          encodeURIComponent(source + "|" + target);
+        const response=await fetch(url);
+        if(!response.ok) throw new Error("Service indisponible");
+        const data=await response.json();
+        if(data.responseStatus && Number(data.responseStatus)!==200) throw new Error(data.responseDetails || "Traduction impossible");
+        results.push(data.responseData.translatedText);
+      }
+      $("translated").value=results.join(" ");
+      setDirection($("translated"),target);
+      save(); status("Traduction terminée. Tu peux écouter les deux textes.");
+    } catch(err) {
+      status("Traduction impossible pour le moment. Vérifie Internet ou réessaie plus tard.");
+    } finally { $("translateBtn").disabled=false; }
+  }
+
+  function loadVoices() {
+    const select=$("voice"), lang=names[$("targetLang").value].speech.toLowerCase();
+    const voices=speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang.split("-")[0]));
+    select.innerHTML='<option value="">Voix par défaut de la langue</option>';
+    voices.forEach((v,i)=> {
+      const opt=document.createElement("option"); opt.value=v.name; opt.textContent=v.name+" ("+v.lang+")"; select.appendChild(opt);
+    });
+  }
+  function speak(which) {
+    const el=which==="original"?$("original"):$("translated");
+    const code=which==="original"?$("sourceLang").value:$("targetLang").value;
+    const value=el.value.trim();
+    if(!value) { status("Aucun texte à lire."); return; }
+    if(!("speechSynthesis" in window)) { status("La lecture vocale n'est pas prise en charge par ce navigateur."); return; }
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(value);
+    utterance.lang=names[code].speech;
+    utterance.rate=Number($("speed").value);
+    const chosen=$("voice").value;
+    const voice=speechSynthesis.getVoices().find(v=>v.name===chosen);
+    if(which==="translation" && voice) utterance.voice=voice;
+    utterance.onstart=()=>status("Lecture en cours…");
+    utterance.onend=()=>status("Lecture terminée.");
+    utterance.onerror=()=>status("La voix sélectionnée n'est pas disponible.");
+    speechSynthesis.speak(utterance);
+  }
+
+  $("sourceLang").addEventListener("change",()=>{renderKeyboard();save();});
+  $("targetLang").addEventListener("change",()=>{setDirection($("translated"),$("targetLang").value);loadVoices();save();});
+  $("translateBtn").addEventListener("click",translate);
+  $("speakOriginal").addEventListener("click",()=>speak("original"));
+  $("speakTranslation").addEventListener("click",()=>speak("translation"));
+  $("clearBtn").addEventListener("click",()=>{$("original").value="";$("translated").value="";save();status("Textes effacés.");});
+  $("swapBtn").addEventListener("click",()=>{
+    const s=$("sourceLang").value; $("sourceLang").value=$("targetLang").value; $("targetLang").value=s;
+    const t=$("original").value; $("original").value=$("translated").value; $("translated").value=t;
+    renderKeyboard(); loadVoices(); save(); status("Langues et textes inversés.");
   });
+  $("copyBtn").addEventListener("click",async()=>{
+    try { await navigator.clipboard.writeText($("translated").value); status("Traduction copiée."); }
+    catch(e) { $("translated").select(); status("Sélectionne le texte puis copie-le."); }
+  });
+  $("original").addEventListener("input",save);
+  $("speed").addEventListener("input",()=>{$("speedValue").textContent=$("speed").value+"×";});
+  if("speechSynthesis" in window) speechSynthesis.onvoiceschanged=loadVoices;
+  restore(); renderKeyboard(); loadVoices();
 
-  const espace = document.createElement("button");
-  espace.textContent = "ESPACE";
-  espace.style.gridColumn = "span 3";
-  espace.onclick = () => inserer(" ");
-  clavier.appendChild(espace);
-
-  const effacer = document.createElement("button");
-  effacer.textContent = "⌫";
-  effacer.onclick = effacerCaractere;
-  clavier.appendChild(effacer);
-
-  const retour = document.createElement("button");
-  retour.textContent = "↵";
-  retour.onclick = () => inserer("\n");
-  clavier.appendChild(retour);
-
-  chargerVoix();
-}
-
-function inserer(caractere) {
-  texte.focus();
-  const debut = texte.selectionStart;
-  const fin = texte.selectionEnd;
-  texte.value = texte.value.slice(0, debut) +
-    caractere + texte.value.slice(fin);
-  texte.selectionStart = texte.selectionEnd =
-    debut + caractere.length;
-}
-
-function effacerCaractere() {
-  texte.focus();
-  let debut = texte.selectionStart;
-  let fin = texte.selectionEnd;
-  if (debut === fin && debut > 0) debut--;
-  texte.value = texte.value.slice(0, debut) +
-    texte.value.slice(fin);
-  texte.selectionStart = texte.selectionEnd = debut;
-}
-
-function chargerVoix() {
-  const toutes = synthese.getVoices();
-  const code = langue.value;
-  const prefixe = code.split("-")[0];
-
-  voixSelect.innerHTML = "";
-
-  const disponibles = toutes.filter(v =>
-    v.lang.toLowerCase().startsWith(prefixe.toLowerCase())
-  );
-
-  if (disponibles.length === 0) {
-    const option = new Option(
-      "Voix du téléphone (si disponible)", ""
-    );
-    voixSelect.add(option);
-  } else {
-    disponibles.forEach((v, i) => {
-      voixSelect.add(new Option(v.name, i));
-    });
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   }
-}
-
-synthese.onvoiceschanged = chargerVoix;
-
-function lire() {
-  const contenu = texte.value.trim();
-  if (!contenu) {
-    alert("Écris d'abord un texte !");
-    return;
-  }
-
-  synthese.cancel();
-
-  const parole = new SpeechSynthesisUtterance(contenu);
-  const code = langue.value;
-  const prefixe = code.split("-")[0];
-  const disponibles = synthese.getVoices().filter(v =>
-    v.lang.toLowerCase().startsWith(prefixe.toLowerCase())
-  );
-
-  parole.lang = code;
-  const index = voixSelect.value;
-
-  if (index !== "" && disponibles[index]) {
-    parole.voice = disponibles[index];
-  } else if (disponibles.length) {
-    parole.voice = disponibles[0];
-  }
-
-  parole.rate = Number(
-    document.getElementById("vitesse").value
-  );
-
-  parole.onstart = () =>
-    statut.textContent = "Lecture en cours...";
-  parole.onend = () =>
-    statut.textContent = "Lecture terminée";
-  parole.onerror = () =>
-    statut.textContent = "Erreur de lecture";
-
-  synthese.speak(parole);
-}
-
-function pause() {
-  synthese.pause();
-  statut.textContent = "En pause";
-}
-function reprendre() {
-  synthese.resume();
-  statut.textContent = "Lecture en cours";
-}
-function arreter() {
-  synthese.cancel();
-  statut.textContent = "Lecture arrêtée";
-}
-
-changerLangue();
+})();
 </script>
 </body>
 </html>
