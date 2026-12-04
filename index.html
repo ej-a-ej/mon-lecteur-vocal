@@ -1,151 +1,306 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mon lecteur vocal</title>
+<title>Lecteur vocal 7 langues</title>
 <style>
 body {
   font-family: Arial, sans-serif;
-  background: #edf2f7;
-  text-align: center;
-  padding: 20px;
+  background: #eaf0f8;
+  margin: 0;
+  padding: 15px;
 }
 main {
-  max-width: 500px;
+  max-width: 650px;
   margin: auto;
   background: white;
-  padding: 20px;
-  border-radius: 15px;
+  padding: 18px;
+  border-radius: 16px;
 }
-textarea {
-  width: 95%;
-  height: 220px;
-  font-size: 18px;
+h2 { text-align:center; color:#1769aa; }
+select, textarea, button {
+  font-size: 17px;
   padding: 10px;
   border-radius: 8px;
 }
-button, select {
-  padding: 13px;
-  margin: 6px;
-  font-size: 16px;
-  border-radius: 8px;
-  cursor: pointer;
+select { width:100%; margin:8px 0; }
+textarea {
+  width: 96%;
+  height: 180px;
+  border: 1px solid #aaa;
+  resize: vertical;
 }
-button {
-  background: #1769aa;
-  color: white;
-  border: none;
+#clavier {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
 }
+#clavier button {
+  padding: 12px 3px;
+  background: #e3eaf5;
+  color: #172b4d;
+  border: 1px solid #ccd5e2;
+  min-height: 45px;
+}
+.commandes {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin:15px 0;
+}
+.commandes button {
+  background:#1769aa;
+  color:white;
+  border:0;
+}
+#statut { text-align:center; color:#1769aa; }
 </style>
 </head>
 <body>
 <main>
-<h2>🔊 Mon lecteur vocal</h2>
+<h2>🌍 Mon lecteur vocal</h2>
 
-<textarea id="texte"
-placeholder="Écris ou colle ton texte ici..."></textarea>
-
-<br><br>
-
-<select id="voix">
-<option value="">Voix française automatique</option>
+<label>Choisir une langue :</label>
+<select id="langue" onchange="changerLangue()">
+<option value="fr-FR">🇫🇷 Français</option>
+<option value="en-US">🇬🇧 Anglais</option>
+<option value="ar-SA">🇸🇦 Arabe</option>
+<option value="zh-CN">🇨🇳 Chinois</option>
+<option value="tr-TR">🇹🇷 Turc</option>
+<option value="es-ES">🇪🇸 Espagnol</option>
+<option value="de-DE">🇩🇪 Allemand</option>
 </select>
 
-<br><br>
+<label>Choisir une voix :</label>
+<select id="voix"></select>
 
+<label>Écris ton texte :</label>
+<textarea id="texte" placeholder="Écris ton texte ici..."></textarea>
+
+<h3>⌨️ Clavier virtuel</h3>
+<div id="clavier"></div>
+
+<div class="commandes">
 <button onclick="lire()">▶ Lire</button>
 <button onclick="pause()">⏸ Pause</button>
 <button onclick="reprendre()">▶ Reprendre</button>
 <button onclick="arreter()">⏹ Stop</button>
+</div>
 
-<br><br>
-<label>Vitesse de lecture</label>
-<br>
-<input type="range" id="vitesse"
-min="0.5" max="2" step="0.1" value="1">
+<label>Vitesse de lecture :</label>
+<input type="range" id="vitesse" min="0.5" max="2"
+step="0.1" value="1">
 
 <p id="statut">Prêt à lire</p>
 </main>
 
 <script>
 const synthese = window.speechSynthesis;
-const selectVoix = document.getElementById("voix");
+const langue = document.getElementById("langue");
+const texte = document.getElementById("texte");
+const clavier = document.getElementById("clavier");
+const voixSelect = document.getElementById("voix");
+
+const claviers = {
+"fr-FR": [
+"² & é \" ' ( - è _ ç à",
+"a z e r t y u i o p",
+"q s d f g h j k l m",
+"w x c v b n , ; : !",
+"ù é è à ç ê â ô û î"
+],
+"en-US": [
+"1 2 3 4 5 6 7 8 9 0",
+"q w e r t y u i o p",
+"a s d f g h j k l",
+"z x c v b n m , . ?",
+"' \" ! @ # $ % & ( )"
+],
+"ar-SA": [
+"ض ص ث ق ف غ ع ه خ ح",
+"ش س ي ب ل ا ت ن م ك",
+"ئ ء ؤ ر لا ى ة و ز",
+"ظ ط ذ د ج ح خ ة",
+"؟ ، ؛ . ء آ أ إ"
+],
+"zh-CN": [
+"你 好 我 是 的 不 了 人",
+"中 国 文 字 学 习 爱",
+"天 气 水 火 大 小",
+"一 二 三 四 五 六 七 八 九",
+"吗 呢 这 那 他 她 我们"
+],
+"tr-TR": [
+"1 2 3 4 5 6 7 8 9 0",
+"q w e r t y u ı o p ğ ü",
+"a s d f g h j k l ş i",
+"z x c v b n m ö ç",
+"â î û . , ? !"
+],
+"es-ES": [
+"1 2 3 4 5 6 7 8 9 0",
+"q w e r t y u i o p",
+"a s d f g h j k l ñ",
+"z x c v b n m",
+"á é í ó ú ü ¿ ¡"
+],
+"de-DE": [
+"1 2 3 4 5 6 7 8 9 0",
+"q w e r t z u i o p ü",
+"a s d f g h j k l ö ä",
+"y x c v b n m",
+"ß ä ö ü . , ? !"
+]
+};
+
+function changerLangue() {
+  const code = langue.value;
+  const rtl = code === "ar-SA";
+
+  texte.dir = rtl ? "rtl" : "ltr";
+  texte.lang = code;
+
+  clavier.innerHTML = "";
+
+  claviers[code].forEach(ligne => {
+    ligne.split(" ").forEach(touche => {
+      const bouton = document.createElement("button");
+      bouton.textContent = touche;
+      bouton.onclick = () => {
+        texte.focus();
+        const debut = texte.selectionStart;
+        const fin = texte.selectionEnd;
+        const valeur = texte.value;
+        texte.value =
+          valeur.slice(0, debut) + touche +
+          valeur.slice(fin);
+        texte.selectionStart = texte.selectionEnd =
+          debut + touche.length;
+      };
+      clavier.appendChild(bouton);
+    });
+  });
+
+  const espace = document.createElement("button");
+  espace.textContent = "ESPACE";
+  espace.style.gridColumn = "span 3";
+  espace.onclick = () => inserer(" ");
+  clavier.appendChild(espace);
+
+  const effacer = document.createElement("button");
+  effacer.textContent = "⌫";
+  effacer.onclick = effacerCaractere;
+  clavier.appendChild(effacer);
+
+  const retour = document.createElement("button");
+  retour.textContent = "↵";
+  retour.onclick = () => inserer("\n");
+  clavier.appendChild(retour);
+
+  chargerVoix();
+}
+
+function inserer(caractere) {
+  texte.focus();
+  const debut = texte.selectionStart;
+  const fin = texte.selectionEnd;
+  texte.value = texte.value.slice(0, debut) +
+    caractere + texte.value.slice(fin);
+  texte.selectionStart = texte.selectionEnd =
+    debut + caractere.length;
+}
+
+function effacerCaractere() {
+  texte.focus();
+  let debut = texte.selectionStart;
+  let fin = texte.selectionEnd;
+  if (debut === fin && debut > 0) debut--;
+  texte.value = texte.value.slice(0, debut) +
+    texte.value.slice(fin);
+  texte.selectionStart = texte.selectionEnd = debut;
+}
 
 function chargerVoix() {
-  const voix = synthese.getVoices();
-  selectVoix.innerHTML =
-    '<option value="">Voix française automatique</option>';
+  const toutes = synthese.getVoices();
+  const code = langue.value;
+  const prefixe = code.split("-")[0];
 
-  voix.forEach((v, i) => {
-    if (v.lang.toLowerCase().startsWith("fr")) {
-      const option = document.createElement("option");
-      option.value = i;
-      option.textContent = v.name;
-      selectVoix.appendChild(option);
-    }
-  });
+  voixSelect.innerHTML = "";
+
+  const disponibles = toutes.filter(v =>
+    v.lang.toLowerCase().startsWith(prefixe.toLowerCase())
+  );
+
+  if (disponibles.length === 0) {
+    const option = new Option(
+      "Voix du téléphone (si disponible)", ""
+    );
+    voixSelect.add(option);
+  } else {
+    disponibles.forEach((v, i) => {
+      voixSelect.add(new Option(v.name, i));
+    });
+  }
 }
 
 synthese.onvoiceschanged = chargerVoix;
-chargerVoix();
 
 function lire() {
-  const texte = document.getElementById("texte").value;
-
-  if (!texte.trim()) {
+  const contenu = texte.value.trim();
+  if (!contenu) {
     alert("Écris d'abord un texte !");
     return;
   }
 
   synthese.cancel();
 
-  const parole = new SpeechSynthesisUtterance(texte);
-  const voix = synthese.getVoices();
-  const choix = selectVoix.value;
+  const parole = new SpeechSynthesisUtterance(contenu);
+  const code = langue.value;
+  const prefixe = code.split("-")[0];
+  const disponibles = synthese.getVoices().filter(v =>
+    v.lang.toLowerCase().startsWith(prefixe.toLowerCase())
+  );
 
-  parole.lang = "fr-FR";
-  if (choix !== "") {
-    parole.voice = voix[Number(choix)];
-  } else {
-    parole.voice =
-      voix.find(v => v.lang.toLowerCase().startsWith("fr")) || null;
+  parole.lang = code;
+  const index = voixSelect.value;
+
+  if (index !== "" && disponibles[index]) {
+    parole.voice = disponibles[index];
+  } else if (disponibles.length) {
+    parole.voice = disponibles[0];
   }
 
   parole.rate = Number(
     document.getElementById("vitesse").value
   );
 
-  parole.onstart = () => {
-    document.getElementById("statut").textContent = "Lecture en cours...";
-  };
-
-  parole.onend = () => {
-    document.getElementById("statut").textContent = "Lecture terminée";
-  };
-
-  parole.onerror = () => {
-    document.getElementById("statut").textContent = "Erreur de lecture";
-  };
+  parole.onstart = () =>
+    statut.textContent = "Lecture en cours...";
+  parole.onend = () =>
+    statut.textContent = "Lecture terminée";
+  parole.onerror = () =>
+    statut.textContent = "Erreur de lecture";
 
   synthese.speak(parole);
 }
 
 function pause() {
   synthese.pause();
-  document.getElementById("statut").textContent = "En pause";
+  statut.textContent = "En pause";
 }
-
 function reprendre() {
   synthese.resume();
-  document.getElementById("statut").textContent = "Lecture en cours...";
+  statut.textContent = "Lecture en cours";
 }
-
 function arreter() {
   synthese.cancel();
-  document.getElementById("statut").textContent = "Lecture arrêtée";
+  statut.textContent = "Lecture arrêtée";
 }
+
+changerLangue();
 </script>
 </body>
 </html>
